@@ -9,7 +9,7 @@
 # Homepage: http://twhiteman.netfirms.com/des.html
 #
 # This is a pure python implementation of the DES encryption algorithm.
-# It's pure python to avoid portability issues, since most DES 
+# It's pure python to avoid portability issues, since most DES
 # implementations are programmed in C (for performance reasons).
 #
 # See the README.txt that should come with this python module for the
@@ -23,7 +23,7 @@
 
 # MODIFICATION LOG
 # Feb-2009: rlc
-#   - add password reader _getDESpw() 
+#   - add password reader _getDESpw()
 #     asks for a user password and conforms it to an 8-byte field
 #   - removed triple-DES, since I don't need it.
 
@@ -62,7 +62,7 @@ pad     -> Optional argument. Only when using padmode of PAD_NORMAL. For
 	   bytes of the unencrypted data block.
 padmode -> Optional argument, set the padding mode, must be one of PAD_NORMAL
 	   or PAD_PKCS5). Defaults to PAD_NORMAL.
-	  
+
 
 Example
 -------
@@ -90,7 +90,7 @@ Note: This code was not written for high-end systems needing a fast
 import sys, getpass
 
 # _pythonMajorVersion is used to handle Python2 and Python3 differences.
-_pythonMajorVersion = sys.version_info[0]
+# _pythonMajorVersion = sys.version_info[0]
 
 # Modes of crypting / cyphering
 ECB =	0
@@ -156,7 +156,7 @@ class _baseDes(object):
 	def getPadMode(self):
 		"""getPadMode() -> pyDes.PAD_NORMAL or pyDes.PAD_PKCS5"""
 		return self._padmode
-		
+
 	def setPadMode(self, mode):
 		"""Sets the type of padding mode, pyDes.PAD_NORMAL or pyDes.PAD_PKCS5"""
 		self._padmode = mode
@@ -191,13 +191,13 @@ class _baseDes(object):
 			if not pad:
 				raise ValueError("Data must be a multiple of " + str(self.block_size) + " bytes in length. Use padmode=PAD_PKCS5 or set the pad character.")
 			data += (self.block_size - (len(data) % self.block_size)) * pad
-		
+
 		elif padmode == PAD_PKCS5:
 			pad_len = 8 - (len(data) % self.block_size)
-			if _pythonMajorVersion < 3:
-				data += pad_len * chr(pad_len)
-			else:
-				data += bytes([pad_len] * pad_len)
+			# if _pythonMajorVersion < 3:
+			# 	data += pad_len * chr(pad_len)
+			# else:
+			data += bytes([pad_len] * pad_len)
 
 		return data
 
@@ -220,10 +220,10 @@ class _baseDes(object):
 				       data[-self.block_size:].rstrip(pad)
 
 		elif padmode == PAD_PKCS5:
-			if _pythonMajorVersion < 3:
-				pad_len = ord(data[-1])
-			else:
-				pad_len = data[-1]
+			# if _pythonMajorVersion < 3:
+			# 	pad_len = ord(data[-1])
+			# else:
+			pad_len = data[-1]
 			data = data[:-pad_len]
 
 		return data
@@ -231,17 +231,17 @@ class _baseDes(object):
 	def _guardAgainstUnicode(self, data):
 		# Only accept byte strings or ascii unicode values, otherwise
 		# there is no way to correctly decode the data into bytes.
-		if _pythonMajorVersion < 3:
-			if isinstance(data, unicode):
-				raise ValueError("pyDes can only work with bytes, not Unicode strings.")
-		else:
-			if isinstance(data, str):
-				# Only accept ascii unicode values.
-				try:
-					return data.encode('ascii')
-				except UnicodeEncodeError:
-					pass
-				raise ValueError("pyDes can only work with encoded strings, not Unicode.")
+		# if _pythonMajorVersion < 3:
+		# 	if isinstance(data, unicode):
+		# 		raise ValueError("pyDes can only work with bytes, not Unicode strings.")
+		# else:
+		if isinstance(data, str):
+			# Only accept ascii unicode values.
+			try:
+				return data.encode('ascii')
+			except UnicodeEncodeError:
+				pass
+			raise ValueError("pyDes can only work with encoded strings, not Unicode.")
 		return data
 
 #############################################################################
@@ -418,10 +418,10 @@ class des(_baseDes):
 
 	def __String_to_BitList(self, data):
 		"""Turn the string data, into a list of bits (1, 0)'s"""
-		if _pythonMajorVersion < 3:
-			# Turn the strings into integers. Python 3 uses a bytes
-			# class, which already has this behaviour.
-			data = [ord(c) for c in data]
+		# if _pythonMajorVersion < 3:
+		# 	# Turn the strings into integers. Python 3 uses a bytes
+		# 	# class, which already has this behaviour.
+		# 	data = [ord(c) for c in data]
 		l = len(data) * 8
 		result = [0] * l
 		pos = 0
@@ -449,15 +449,15 @@ class des(_baseDes):
 				c = 0
 			pos += 1
 
-		if _pythonMajorVersion < 3:
-			return ''.join([ chr(c) for c in result ])
-		else:
-			return bytes(result)
+		# if _pythonMajorVersion < 3:
+		# 	return ''.join([ chr(c) for c in result ])
+		# else:
+		return bytes(result)
 
 	def __permutate(self, table, block):
 		"""Permutate this block with the specified table"""
 		return list(map(lambda x: block[x], table))
-	
+
 	# Transform the secret key, so that it is ready for data processing
 	# Create the 16 subkeys, K[1] - K[16]
 	def __create_sub_keys(self):
@@ -557,7 +557,7 @@ class des(_baseDes):
 
 			i += 1
 			iteration += iteration_adjustment
-		
+
 		# Final permutation of R[16]L[16]
 		self.final = self.__permutate(des.__fp, self.R + self.L)
 		return self.final
@@ -600,7 +600,7 @@ class des(_baseDes):
 			#	result.append(dict[data[i:i+8]])
 			#	i += 8
 			#	continue
-				
+
 			block = self.__String_to_BitList(data[i:i+8])
 
 			# Xor with IV if using CBC mode
@@ -637,10 +637,10 @@ class des(_baseDes):
 		# print "Lines: %d, cached: %d" % (lines, cached)
 
 		# Return the full crypted string
-		if _pythonMajorVersion < 3:
-			return ''.join(result)
-		else:
-			return bytes.fromhex('').join(result)
+		# if _pythonMajorVersion < 3:
+		# 	return ''.join(result)
+		# else:
+		return bytes.fromhex('').join(result)
 
 	def encrypt(self, data, pad=None, padmode=None):
 		"""encrypt(data, [pad], [padmode]) -> bytes
@@ -689,15 +689,14 @@ def getDESpw(prompt = 'Password'):
         pw = getpass.getpass(prompt+': ')
         pw = pw.rstrip()
         if len(pw) < 3:
-            print 'Invalid password.  Minimum length of 3-chars'
+            print('Invalid password.  Minimum length of 3-chars')
         if ' ' in pw:
-            print 'Invalid password.  No spaces allowed'
-            
+            print('Invalid password.  No spaces allowed')
+
     #conform to an 8-byte field
     while len(pw) < 8:
         pw=pw+pw
-        
+
     return pw[0:8]
 
-    
-    
+
