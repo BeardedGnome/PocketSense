@@ -1,3 +1,5 @@
+#!python3
+
 # scrubber.py
 # http://sites.google.com/site/pocketsense/
 # fix known issues w/ OFX downloads
@@ -50,8 +52,10 @@
 #  - open ofx file w/ 'U' qualifier.  Forces newlines to match Windows convention (e.g., \n = <CR><LF>)
 #19Jun2023*rlc
 #   - add logging
+# 03Dec2025: mjd
+#   - Update to python3
 
-import os, sys, re, glob, logging
+import re, glob, logging
 import site_cfg
 from datetime import datetime, timedelta
 from control2 import *
@@ -74,7 +78,7 @@ def scrub(filename, site):
     dtHrs = FieldVal(site, 'timeOffset')
     accType = FieldVal(site, 'CAPS')[1]
     site_skip_zt = FieldVal(site, 'skipzerotrans')
-    with open(filename,'rU') as f:
+    with open(filename, 'r', newline=None) as f:
         ofx = f.read()  #as-found ofx message
 
     ofx = _scrubHeader(ofx) #Remove illegal spaces in OFX header lines

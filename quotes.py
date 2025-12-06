@@ -1,3 +1,5 @@
+#!python3
+
 # quotes.py
 # http://sites.google.com/site/pocketsense/
 #
@@ -77,6 +79,8 @@
 #   -Minor edits while implementing Requests pkg
 # 25May2023*rlc
 #   -Update to use Yahoo v10 service and cleanup json parse to remove csv-oriented format
+# 03Dec2025: mjd
+#   - Update to python3
 
 import os, requests, re, json, pickle
 import site_cfg
@@ -153,7 +157,7 @@ class Security:
 
         if self.status:
             try:
-                ht = response.text.encode('ascii', 'ignore')
+                ht = response.text  #unicode #.encode('ascii', 'ignore')
                 pdata = json.loads(ht)
                 quote = pdata['quoteSummary']['result'][0]['price']
                 self.name = quote['shortName'] or quote['longName'] or ''
@@ -323,7 +327,7 @@ class OfxWriter:
                     )])
 
     def writeFile(self, name):
-        f = open(name,"w")
+        f = open(name, 'w')
         f.write(OfxSGMLHeader())
         f.write(self.getOfxMsg())
         f.close()
@@ -375,7 +379,7 @@ def getYahooSession():
 
         #save cookie info
         cookieData = {'yahooFinance': {'cookie': cookie, 'crumb': crumb}}
-        with open(cookieFile,'wb') as f:
+        with open(cookieFile, 'wb') as f:
             pickle.dump(cookieData, f)
 
     if Debug:
@@ -433,14 +437,14 @@ def getQuotes():
         if not os.path.exists(xfrdir):
             os.mkdir(xfrdir)
 
-        ofxFile1 = xfrdir + "quotes" + dateTimeStr() + str(random.randrange(1e5,1e6)) + ".ofx"
+        ofxFile1 = xfrdir + "quotes" + dateTimeStr() + str(random.randrange(100000, 1000000)) + ".ofx"
         writer = OfxWriter(currency, account, 0, stockList, mfList)
         writer.writeFile(ofxFile1)
 
         if userdat.forceQuotes:
            #generate a second file with non-zero shares.  Getdata and Setup use this file
            #to force quote reconciliation in Money, by sending ofxFile2, and then ofxFile1
-           ofxFile2 = xfrdir + "quotes" + dateTimeStr() + str(random.randrange(1e5,1e6)) + ".ofx"
+           ofxFile2 = xfrdir + "quotes" + dateTimeStr() + str(random.randrange(100000, 1000000)) + ".ofx"
            writer = OfxWriter(currency, account, 0.001, stockList, mfList)
            writer.writeFile(ofxFile2)
 
@@ -455,7 +459,7 @@ def getQuotes():
             csvFile = xfrdir+"QuoteHistory.csv"
             log.info('Appending quote results to {0}'.format(csvFile))
             newfile = (glob.glob(csvFile) == [])
-            f = open(csvFile,"a")
+            f = open(csvFile, 'a')
             if newfile:
                 f.write('Symbol,Name,Price,Date/Time,LastClose,%Change\n')
             for s in qList:

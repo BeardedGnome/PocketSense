@@ -1,4 +1,4 @@
-#!python2
+#!python3
 
 # GetData.py
 # http://sites.google.com/site/pocketsense/
@@ -43,8 +43,10 @@
 #     and if it looks like a valid OFX file, will be processed the same as a downloaded statement (scrubbed, etc.)
 #19Jun2023*rlc
 #   - add logging
+# 03Dec2025: mjd
+#   - Update to python3
 
-import os, sys, glob, time, re
+import os, glob, time, re
 import ofx, quotes, site_cfg, scrubber
 from control2 import *
 from rlib1 import *
@@ -177,7 +179,7 @@ if __name__=="__main__":
 
                         #set NEWFILEUID:PSIMPORT to flag the file as having already been imported/scrubbed
                         #don't want to accidentally scrub twice
-                        with open(f, 'rU') as ifile:
+                        with open(f, 'r', newline=None) as ifile:
                             ofx = ifile.read()
                         p = re.compile(r'NEWFILEUID:.*')
                         ofx2 = p.sub('NEWFILEUID:PSIMPORT', ofx)

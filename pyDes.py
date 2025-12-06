@@ -1,3 +1,5 @@
+#!python3
+
 #############################################################################
 # 				Documentation				    #
 #############################################################################
@@ -26,6 +28,8 @@
 #   - add password reader _getDESpw()
 #     asks for a user password and conforms it to an 8-byte field
 #   - removed triple-DES, since I don't need it.
+# 03Dec2025: mjd
+#   - Update to python3
 
 """A pure python implementation of the DES and TRIPLE DES encryption algorithms.
 
@@ -89,8 +93,6 @@ Note: This code was not written for high-end systems needing a fast
 
 import sys, getpass
 
-# _pythonMajorVersion is used to handle Python2 and Python3 differences.
-# _pythonMajorVersion = sys.version_info[0]
 
 # Modes of crypting / cyphering
 ECB =	0
@@ -194,9 +196,6 @@ class _baseDes(object):
 
 		elif padmode == PAD_PKCS5:
 			pad_len = 8 - (len(data) % self.block_size)
-			# if _pythonMajorVersion < 3:
-			# 	data += pad_len * chr(pad_len)
-			# else:
 			data += bytes([pad_len] * pad_len)
 
 		return data
@@ -220,9 +219,6 @@ class _baseDes(object):
 				       data[-self.block_size:].rstrip(pad)
 
 		elif padmode == PAD_PKCS5:
-			# if _pythonMajorVersion < 3:
-			# 	pad_len = ord(data[-1])
-			# else:
 			pad_len = data[-1]
 			data = data[:-pad_len]
 
@@ -231,10 +227,6 @@ class _baseDes(object):
 	def _guardAgainstUnicode(self, data):
 		# Only accept byte strings or ascii unicode values, otherwise
 		# there is no way to correctly decode the data into bytes.
-		# if _pythonMajorVersion < 3:
-		# 	if isinstance(data, unicode):
-		# 		raise ValueError("pyDes can only work with bytes, not Unicode strings.")
-		# else:
 		if isinstance(data, str):
 			# Only accept ascii unicode values.
 			try:
@@ -418,10 +410,6 @@ class des(_baseDes):
 
 	def __String_to_BitList(self, data):
 		"""Turn the string data, into a list of bits (1, 0)'s"""
-		# if _pythonMajorVersion < 3:
-		# 	# Turn the strings into integers. Python 3 uses a bytes
-		# 	# class, which already has this behaviour.
-		# 	data = [ord(c) for c in data]
 		l = len(data) * 8
 		result = [0] * l
 		pos = 0
@@ -449,9 +437,6 @@ class des(_baseDes):
 				c = 0
 			pos += 1
 
-		# if _pythonMajorVersion < 3:
-		# 	return ''.join([ chr(c) for c in result ])
-		# else:
 		return bytes(result)
 
 	def __permutate(self, table, block):
@@ -637,9 +622,6 @@ class des(_baseDes):
 		# print "Lines: %d, cached: %d" % (lines, cached)
 
 		# Return the full crypted string
-		# if _pythonMajorVersion < 3:
-		# 	return ''.join(result)
-		# else:
 		return bytes.fromhex('').join(result)
 
 	def encrypt(self, data, pad=None, padmode=None):
@@ -664,7 +646,7 @@ class des(_baseDes):
 	def decrypt(self, data, pad=None, padmode=None):
 		"""decrypt(data, [pad], [padmode]) -> bytes
 
-		data : Bytes to be encrypted
+		data : Bytes to be decrypted
 		pad  : Optional argument for decryption padding. Must only be one byte
 		padmode : Optional argument for overriding the padding mode.
 

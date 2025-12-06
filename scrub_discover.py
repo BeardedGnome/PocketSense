@@ -1,4 +1,8 @@
+#!python3
+
 #scrub_discover.py
+# 03Dec2025: mjd
+#   - Update to python3
 
 from control2 import *
 from scrubber import scrubPrint

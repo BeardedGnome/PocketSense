@@ -1,4 +1,4 @@
-#!python2
+#!python3
 
 # setup.py
 # http://sites.google.com/site/pocketsense/
@@ -28,6 +28,8 @@
 #   - minor bug fix (print statement)
 #19Jun2023*rlc
 #   - add logging
+# 03Dec2025: mjd
+#   - Update to python3
 
 import os, sys, glob, re, pickle, shutil, time
 import pyDes, ofx, quotes, site_cfg, filecmp
@@ -111,7 +113,7 @@ def config_account():
             if Debug: log.debug(query)
             client.doQuery(query, tmpfile)
             if not client.status: stat=False
-            with open(tmpfile, "r") as f:  response = f.read()
+            with open(tmpfile, 'r') as f:  response = f.read()
             os.remove(tmpfile)
         except Exception as inst:
             stat=False

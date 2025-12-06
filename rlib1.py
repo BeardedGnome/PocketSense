@@ -1,3 +1,5 @@
+#!python3
+
 # rlib1.py :: General library module
 # http://sites.google.com/site/pocketsense/
 # Intial version: rlc: Dec-2010
@@ -19,12 +21,14 @@
 #   - removed OfxDate() and added dateTimeStr()
 # 19Jun2023*rlc
 #   - add logging
+# 03Dec2025: mjd
+#   - Update to python3
 
-import os, glob, site_cfg, time, uuid, re, random
+import os, glob, site_cfg, uuid, re, random
 import hashlib
 import logging, logging.handlers
 import sys, pyDes, pickle
-from urllib.parse import urlsplit
+from urllib.parse import urlparse
 from datetime import datetime
 from control2 import *
 
@@ -87,30 +91,23 @@ def clientUID(url, username, delKey=False):
     #delete key if delKey=True
 
     dTable = {}
-    found=False
     dfile = 'connect.key'
     uuid = None
 
-    #get urlHost:  example: url='https://test.ofx.com/my/script'
-    #prefix, path = urllib2.splittype(url)
-    #path='//test.ofx.com/my/script';  Host= 'test.ofx.com' ; Selector= '/my/script'
-    #urlHost, urlSelector = urllib2.splithost(path)
+    parts = urlparse(url)
+    urlHost = parts.netloc
 
-    #python3
-    path = urlsplit(url)
-    urlHost = path.hostname
-
-    key = hashlib.md5(urlHost+username).digest()
+    key = hashlib.md5((urlHost+username).encode()).digest()
 
     if glob.glob(dfile) != []:
         #lookup
-        f = open(dfile,'rb')
+        f = open(dfile, 'rb')
         dTable = pickle.load(f)
         uuid = dTable.get(key, None)
         f.close()
 
     if uuid==None or (delKey and uuid!=None):
-        f = open(dfile,'wb')
+        f = open(dfile, 'wb')
         if delKey:
             #remove existing key
             dTable.pop(key, None)
@@ -128,6 +125,7 @@ def get_int(prompt):
     #get number entry
     prompt = prompt.rstrip() + ' '
     done = False
+    a = 0
     while not done:
         istr = input(prompt)
         if istr == '':
@@ -138,6 +136,7 @@ def get_int(prompt):
                 a=int(istr)
                 done = True
             except:
+                a = 0
                 print('Please enter a valid integer')
     return a
 
@@ -190,7 +189,7 @@ def get_cfg():
     c_pwkey=''              #default = no encryption
     c_getquotes = False     #default = no quotes
     if glob.glob(cfgFile) != []:
-        cfg = open(cfgFile,'rb')
+        cfg = open(cfgFile, 'rb')
         try:
             c_pwkey = pickle.load(cfg)            #encrypted pw key
             c_getquotes = pickle.load(cfg)        #get stock/fund quotes?
@@ -212,7 +211,7 @@ def QuoteHTMwriter(qList):
     filename = xfrdir + "quotes.htm"
     fullpath = '"' + os.path.realpath(filename) + '"'   #encapsulate spaces
 
-    f = open(filename,"w")
+    f = open(filename, 'w')
     log.info('Writing %s' % filename)
 
     # Write HEADER
@@ -505,7 +504,7 @@ def combineOfx(ofxList):
     combOfx = OfxSGMLHeader() + combOfx2
 
     #there should never be two combined*.ofx files here, but we'll use a unique name just in case
-    cfile = xfrdir + 'combined' + str(random.randrange(1e5,1e6)) + '.ofx'
+    cfile = xfrdir + 'combined' + str(random.randrange(100000, 1000000)) + '.ofx'
     f=open(cfile,'w')
     f.write(combOfx)
     f.close()

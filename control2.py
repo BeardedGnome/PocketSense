@@ -1,3 +1,5 @@
+#!python3
+
 # control2.py
 # http://sites.google.com/site/pocketsense/
 # contains some common configuration data and modules for the ofx pkg
@@ -15,6 +17,8 @@
 #   - Moved utility functions to rlib1 module
 # 20Jun2023
 #   - Add logging
+# 03Dec2025: mjd
+#   - Update to python3
 #------------------------------------------------------------------------------------
 
 #---MODULES---
@@ -27,8 +31,8 @@ Debug = False
 logFileEnable = True
 logFileLimit  = 10       #logfile size limit (MB)
 
-AboutTitle    = 'PocketSense OFX Download Python Scripts'
-AboutVersion  = '2023-Jul-20'
+AboutTitle    = 'PocketSense OFX Download Python3 Scripts'
+AboutVersion  = '2025-Dec-03'
 AboutSource   = 'http://sites.google.com/site/pocketsense'
 AboutName     = 'Robert'
 
@@ -39,8 +43,4 @@ cfgFile  = 'ofx_config.cfg'    #user account settings (can be encrypted)
 
 DefaultAppID  = 'QWIN'
 DefaultAppVer = '2700'
-
-
-
-
 

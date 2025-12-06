@@ -1,3 +1,5 @@
+#!python3
+
 #ofx.py
 # http://sites.google.com/site/pocketsense/
 
@@ -64,11 +66,13 @@
 #   - encode requests response to ascii
 #19Jun2023*rlc
 #   - add logging
+# 03Dec2025: mjd
+#   - Update to python3
 
 import time, os, sys, glob, random, re
 import requests, collections
-import getpass, scrubber, site_cfg, uuid
-from urllib.parse import urlsplit
+import scrubber, site_cfg
+from urllib.parse import urlparse
 from control2 import *
 from rlib1 import *
 
@@ -101,18 +105,13 @@ class OFXClient:
             self.clientuid = clientUID(self.url, self.user)
         self.useragent  =  FieldVal(self.site,"useragent")
 
-        #example: url='https://test.ofx.com/my/script'
-        #prefix, path = urllib2.splittype(self.url)
-        #path='//test.ofx.com/my/script';  Host= 'test.ofx.com' ; Selector= '/my/script'
-        #self.urlHost, self.urlSelector = urllib2.splithost(path)
-
-        #python3
-        parts = urlsplit(self.url)
-        self.urlHost = parts.hostname
+        parts = urlparse(self.url)
+        self.urlHost = parts.netloc
+        self.urlSelector = parts.path
 
         if Debug:
             log.debug('urlHost    :' + self.urlHost)
-            #log.debug('urlSelector:' + self.urlSelector)
+            log.debug('urlSelector:' + self.urlSelector)
         self.cookie = 3
 
     def _cookie(self):
@@ -275,7 +274,7 @@ class OFXClient:
                 errmsg= "** An ERROR occurred sending POST request to"
                 response = s.post(self.url, data=query, verify=httpsVerify)
 
-                respDat = response.text.encode('ascii', 'ignore')
+                respDat = response.text  #unicode #.encode('ascii', 'ignore')
                 if Debug:
                     log.debug('*** SENT ***')
                     log.debug('HEADER: ' + str(response.request.headers))
@@ -292,7 +291,7 @@ class OFXClient:
                     respDat = re.sub(r'<\?.*\?>', '', respDat)      #remove xml header lines like <? content...content ?>
                     respDat = OfxSGMLHeader() + respDat.lstrip()
 
-            with open(name,"w") as f:
+            with open(name, 'w') as f:
                 f.write(respDat)
 
         except Exception as e:
@@ -345,7 +344,7 @@ def getOFX(account, interval):
     #Also, the os.system() call doesn't allow the '&' char, so we'll replace it too
     sitename = ''.join(a for a in sitename if a not in ' &\/:*?"!=|()')  #first char is a space
 
-    ofxFileSuffix = str(random.randrange(1e5,1e6)) + ".ofx"
+    ofxFileSuffix = str(random.randrange(100000, 1000000)) + ".ofx"
     ofxFileName = xfrdir + sitename + dtnow + ofxFileSuffix
 
     try:
