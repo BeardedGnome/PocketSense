@@ -2,6 +2,7 @@ import/**
 xfr/**
 __pycache__/**
 
+cookies.dat
 connect.key
 sites.bak
 sites.dat
