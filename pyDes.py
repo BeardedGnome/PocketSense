@@ -662,7 +662,8 @@ class des(_baseDes):
 		if pad is not None:
 			pad = self._guardAgainstUnicode(pad)
 		data = self.crypt(data, des.DECRYPT)
-		return self._unpadData(data, pad, padmode)
+		dataAsBytes = self._unpadData(data, pad, padmode)
+		return dataAsBytes.decode() #UTF-8
 
 def getDESpw(prompt = 'Password'):
     #ask for password and force to an 8-byte size, consistent with DES key requirements
